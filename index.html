@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Translate</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;1,400&display=swap');
+
+  :root {
+    --bg: #0e0e0f;
+    --surface: #161618;
+    --surface2: #1e1e21;
+    --surface3: #26262b;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --text-muted: #8a8580;
+    --text-dim: #5a5550;
+    --gold: #c9a96e;
+    --gold-dim: #8a6e3e;
+    --gold-bg: rgba(201,169,110,0.08);
+    --rose: #c97b7b;
+    --rose-bg: rgba(201,123,123,0.08);
+    --teal: #6eb5b5;
+    --teal-bg: rgba(110,181,181,0.08);
+    --jade: #7ab89a;
+    --jade-bg: rgba(122,184,154,0.08);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 2rem 2.5rem 1.5rem;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--gold);
+  }
+
+  header span {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .api-bar {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0.75rem 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .api-bar label {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .api-bar input {
+    flex: 1;
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.75rem;
+    color: var(--text);
+    font-family: monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .api-bar input:focus { border-color: var(--gold-dim); }
+
+  .api-status {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+  .api-status.ok { background: var(--jade); }
+  .api-status.err { background: var(--rose); }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 0;
+  }
+
+  .input-panel {
+    border-right: 0.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 2rem;
+    gap: 1rem;
+    min-height: 500px;
+  }
+
+  .lang-toggle {
+    display: flex;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .lang-btn {
+    flex: 1;
+    padding: 0.45rem 1rem;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .lang-btn.active {
+    background: var(--surface3);
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  textarea {
+    flex: none;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 1rem;
+    font-weight: 300;
+    line-height: 1.7;
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+    min-height: 100px;
+    height: 100px;
+    overflow-y: hidden;
+  }
+
+  textarea:focus { border-color: var(--gold-dim); }
+  textarea::placeholder { color: var(--text-dim); }
+
+  .translate-btn {
+    background: var(--gold);
+    color: #1a1208;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 2rem;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .translate-btn:hover { background: #d4b47a; transform: translateY(-1px); }
+  .translate-btn:active { transform: translateY(0); }
+  .translate-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  .clear-btn {
+    background: transparent;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 1rem;
+    color: var(--text-dim);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .clear-btn:hover { border-color: var(--border2); color: var(--text-muted); }
+
+  .mic-btn {
+    background: transparent;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.75rem;
+    color: var(--text-dim);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mic-btn:hover { border-color: var(--border2); color: var(--text-muted); }
+  .mic-btn.recording { border-color: var(--rose); color: var(--rose); animation: micPulse 1s ease-in-out infinite; }
+
+  @keyframes micPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .hint {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    font-weight: 300;
+  }
+
+  .output-panel {
+    overflow-y: auto;
+    padding: 1.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dim);
+    gap: 0.75rem;
+    text-align: center;
+    min-height: 300px;
+  }
+
+  .empty-icon {
+    font-size: 2rem;
+    opacity: 0.25;
+  }
+
+  .empty-state p {
+    font-size: 0.82rem;
+    font-weight: 300;
+    line-height: 1.7;
+    max-width: 200px;
+  }
+
+  .result-block {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    animation: fadeUp 0.3s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .block-header {
+    padding: 0.7rem 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .block-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .block-label.standard { color: var(--teal); }
+  .block-label.isan { color: var(--gold); }
+  .block-label.suggested { color: var(--jade); }
+  .block-label.english { color: var(--rose); }
+
+  .copy-btn {
+    background: transparent;
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    padding: 0.22rem 0.55rem;
+    color: var(--text-dim);
+    font-size: 0.68rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Sarabun', sans-serif;
+  }
+
+  .copy-btn:hover { border-color: var(--border2); color: var(--text-muted); }
+  .copy-btn.copied { color: var(--jade); border-color: rgba(122,184,154,0.4); }
+
+  .block-body { padding: 1rem 1.1rem; }
+
+  .main-translation {
+    font-size: 1.1rem;
+    font-weight: 400;
+    line-height: 1.75;
+    color: var(--text);
+    margin-bottom: 0.85rem;
+  }
+
+  .breakdown-title {
+    font-size: 0.67rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .breakdown-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  .breakdown-table tr { border-bottom: 0.5px solid var(--border); }
+  .breakdown-table tr:last-child { border-bottom: none; }
+
+  .breakdown-table td {
+    padding: 0.42rem 0.2rem;
+    vertical-align: top;
+  }
+
+  .bd-thai {
+    color: var(--text);
+    font-weight: 500;
+    min-width: 110px;
+    padding-right: 0.85rem;
+  }
+
+  .bd-roman {
+    color: var(--text-muted);
+    font-weight: 300;
+    min-width: 90px;
+    padding-right: 0.85rem;
+    font-style: italic;
+    font-size: 0.75rem;
+  }
+
+  .bd-meaning {
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .suggestion-note {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-style: italic;
+    line-height: 1.65;
+    margin-top: 0.5rem;
+    padding-top: 0.7rem;
+    border-top: 0.5px solid var(--border);
+    font-weight: 300;
+  }
+
+  .loading-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+  }
+
+  .loading-dots span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold-dim);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes pulse {
+    0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  .error-msg {
+    background: var(--rose-bg);
+    border: 0.5px solid rgba(201,123,123,0.2);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+    font-size: 0.85rem;
+    color: var(--rose);
+    line-height: 1.65;
+  }
+
+  .divider {
+    height: 0.5px;
+    background: var(--border);
+    margin: 0.1rem 0;
+  }
+
+  .history-section {
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .history-label {
+    font-size: 0.67rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+
+  .history-item {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    margin-bottom: 0.4rem;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    display: flex;
+    gap: 0.65rem;
+    align-items: baseline;
+  }
+
+  .history-item:hover { border-color: var(--border2); }
+
+  .history-lang {
+    font-size: 0.62rem;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .history-text {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 300;
+  }
+
+  @media (max-width: 780px) {
+    main { grid-template-columns: 1fr; }
+    .input-panel { border-right: none; border-bottom: 0.5px solid var(--border); min-height: auto; }
+    .output-panel { max-height: none; }
+    header { padding: 1.25rem 1.25rem 1rem; }
+    .api-bar { padding: 0.6rem 1.25rem; }
+    .input-panel, .output-panel { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Translate</h1>
+  <span>Thai · Isan · English &nbsp;·&nbsp; <a href="https://aistudio.google.com/apikey" style="color:var(--gold-dim);text-decoration:none;font-size:0.75rem;" target="_blank">Get free API key ↗</a></span>
+</header>
+
+<div class="api-bar">
+  <label>Gemini API Key</label>
+  <input type="password" id="apiKey" placeholder="AIza..." autocomplete="off" />
+  <div class="api-status" id="apiStatus" title="API status"></div>
+</div>
+
+<main>
+  <div class="input-panel">
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btnEN" onclick="setLang('en')">Jo → Bella (EN to TH)</button>
+      <button class="lang-btn" id="btnTH" onclick="setLang('th')">Bella → Jo (TH to EN)</button>
+    </div>
+
+    <textarea id="inputText" placeholder="Type what you want to say to Bella..."></textarea>
+
+    <div class="btn-row">
+      <button class="translate-btn" id="translateBtn" onclick="doTranslate()">
+        <span id="btnLabel">Translate</span>
+      </button>
+      <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="Voice input">🎤</button>
+      <button class="clear-btn" onclick="clearAll()">Clear</button>
+      <span class="hint">⌘ + Enter</span>
+    </div>
+
+    <div id="historySection" style="display:none;" class="history-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.6rem;">
+        <div class="history-label" style="margin-bottom:0;">Recent</div>
+        <button class="clear-btn" style="font-size:0.7rem;padding:0.2rem 0.6rem;" onclick="clearHistory()">Clear</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <div class="output-panel" id="outputPanel">
+    <div class="empty-state">
+      <div class="empty-icon">✦</div>
+      <p>Standard Thai, Isan version, and a suggested message — all with breakdowns</p>
+    </div>
+  </div>
+</main>
+
+<script>
+let currentLang = 'en';
+let txHistory = [];
+
+try { txHistory = JSON.parse(localStorage.getItem('bellaHistory') || '[]'); } catch(e) {}
+
+const apiKeyInput = document.getElementById('apiKey');
+try {
+  const saved = localStorage.getItem('bellaGeminiKey');
+  if (saved) apiKeyInput.value = saved;
+} catch(e) {}
+
+apiKeyInput.addEventListener('change', () => {
+  try { localStorage.setItem('bellaGeminiKey', apiKeyInput.value); } catch(e) {}
+});
+
+function setLang(lang) {
+  currentLang = lang;
+  document.getElementById('btnEN').classList.toggle('active', lang === 'en');
+  document.getElementById('btnTH').classList.toggle('active', lang === 'th');
+  document.getElementById('inputText').placeholder = lang === 'en'
+    ? "Type what you want to say to Bella..."
+    : "Paste Bella's Thai message here...";
+}
+
+function clearAll() {
+  const ta = document.getElementById('inputText');
+  ta.value = '';
+  ta.style.height = '100px';
+  document.getElementById('outputPanel').innerHTML = `<div class="empty-state"><div class="empty-icon">✦</div><p>Standard Thai, Isan version, and a suggested message — all with breakdowns</p></div>`;
+}
+
+function esc(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function copyText(encodedText, btn) {
+  const text = decodeURIComponent(encodedText);
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+function addToHistory(text, lang) {
+  txHistory.unshift({ text, lang });
+  txHistory = txHistory.slice(0, 10);
+  try { localStorage.setItem('bellaHistory', JSON.stringify(txHistory)); } catch(e) {}
+  renderHistory();
+}
+
+function clearHistory() {
+  txHistory = [];
+  try { localStorage.removeItem('bellaHistory'); } catch(e) {}
+  renderHistory();
+}
+
+function renderHistory() {
+  const section = document.getElementById('historySection');
+  const list = document.getElementById('historyList');
+  if (!txHistory.length) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  list.innerHTML = txHistory.map((item, i) => `
+    <div class="history-item" onclick="loadHistory(${i})">
+      <span class="history-lang">${item.lang === 'en' ? 'EN' : 'TH'}</span>
+      <span class="history-text">${esc(item.text)}</span>
+    </div>`).join('');
+}
+
+function loadHistory(i) {
+  const item = txHistory[i];
+  setLang(item.lang);
+  document.getElementById('inputText').value = item.text;
+}
+
+function buildBreakdownRows(rows) {
+  if (!rows || !rows.length) return '';
+  return rows.map(row => `<tr>
+    <td class="bd-thai">${esc(row.thai || '')}</td>
+    <td class="bd-roman">${esc(row.romanization || '')}</td>
+    <td class="bd-meaning">${esc(row.meaning || '')}</td>
+  </tr>`).join('');
+}
+
+function renderResult(r) {
+  const panel = document.getElementById('outputPanel');
+  panel.innerHTML = '';
+
+  if (r.direction === 'th_to_en') {
+    const encoded = encodeURIComponent(r.english_translation || '');
+    panel.innerHTML = `
+      <div class="result-block">
+        <div class="block-header">
+          <span class="block-label english">English Translation</span>
+          <button class="copy-btn" onclick="copyText('${encoded}', this)">Copy</button>
+        </div>
+        <div class="block-body">
+          <div class="main-translation">${esc(r.english_translation || '')}</div>
+          ${r.tone_note ? `<div class="suggestion-note">Tone: ${esc(r.tone_note)}</div>` : ''}
+        </div>
+      </div>
+      ${r.breakdown && r.breakdown.length ? `
+      <div class="result-block">
+        <div class="block-header"><span class="block-label standard">Word Breakdown</span></div>
+        <div class="block-body">
+          <table class="breakdown-table">${buildBreakdownRows(r.breakdown)}</table>
+          ${r.dialect_note ? `<div class="suggestion-note">Isan note: ${esc(r.dialect_note)}</div>` : ''}
+        </div>
+      </div>` : ''}`;
+    return;
+  }
+
+  const st = r.standard_thai || {};
+  const it = r.isan_thai || {};
+  const sg = r.suggested || {};
+
+  const stEnc = encodeURIComponent(st.text || '');
+  const itEnc = encodeURIComponent(it.text || '');
+  const sgEnc = encodeURIComponent(sg.text || '');
+
+  panel.innerHTML = `
+    <div class="result-block">
+      <div class="block-header">
+        <span class="block-label standard">Standard Thai</span>
+        <button class="copy-btn" onclick="copyText('${stEnc}', this)">Copy</button>
+      </div>
+      <div class="block-body">
+        <div class="main-translation">${esc(st.text || '')}</div>
+        ${st.breakdown && st.breakdown.length ? `<div class="breakdown-title">Breakdown</div><table class="breakdown-table">${buildBreakdownRows(st.breakdown)}</table>` : ''}
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="result-block">
+      <div class="block-header">
+        <span class="block-label isan">Isan Thai</span>
+        <button class="copy-btn" onclick="copyText('${itEnc}', this)">Copy</button>
+      </div>
+      <div class="block-body">
+        <div class="main-translation">${esc(it.text || '')}</div>
+        ${it.breakdown && it.breakdown.length ? `<div class="breakdown-title">Breakdown</div><table class="breakdown-table">${buildBreakdownRows(it.breakdown)}</table>` : ''}
+        ${it.isan_notes ? `<div class="suggestion-note">${esc(it.isan_notes)}</div>` : ''}
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="result-block">
+      <div class="block-header">
+        <span class="block-label suggested">Suggested for Bella</span>
+        <button class="copy-btn" onclick="copyText('${sgEnc}', this)">Copy</button>
+      </div>
+      <div class="block-body">
+        <div class="main-translation">${esc(sg.text || '')}</div>
+        ${sg.reason ? `<div class="suggestion-note">${esc(sg.reason)}</div>` : ''}
+      </div>
+    </div>`;
+}
+
+async function doTranslate() {
+  const apiKey = apiKeyInput.value.trim();
+  if (!apiKey) { alert('Please enter your Anthropic API key in the bar above.'); return; }
+
+  const text = document.getElementById('inputText').value.trim();
+  if (!text) return;
+
+  const btn = document.getElementById('translateBtn');
+  document.getElementById('btnLabel').textContent = 'Translating...';
+  btn.disabled = true;
+
+  const panel = document.getElementById('outputPanel');
+  panel.innerHTML = `<div class="loading-dots"><span></span><span></span><span></span></div>`;
+
+  const status = document.getElementById('apiStatus');
+  status.className = 'api-status';
+
+  const systemPrompt = `You are a specialist Thai-English translator with deep knowledge of standard Thai and authentic Isan (Northeastern Thai / Lao-influenced) dialect. You help a South African man named Jo communicate with his Thai girlfriend Bella, who speaks Isan dialect and has a warm, playful, casual communication style.
+
+SPEAKER CONTEXT — this is critical:
+- When Jo writes in English to translate INTO Thai: he is a MALE speaking TO a female. Use male-register particles and phrasing throughout. In standard Thai this means using ครับ (polite) or นะ / เลย (casual) — never ค่ะ/ค่ะ/นะคะ which are female particles. In Isan, male casual particles include เด้อ, เนาะ, บ่, สิ, หลี. Do NOT use female particles like ค่ะ, จ้า, นะคะ anywhere in Jo's translated messages.
+- When Bella writes Thai and Jo wants it translated into English: she is FEMALE speaking TO a male. Her use of particles like ค่ะ, นะคะ, จ้า, or Isan female softeners should be noted in the tone analysis. The English translation should reflect her warmth and register accurately.
+
+Your output must ALWAYS be a single valid JSON object with no markdown fences, no preamble, no extra text.
+
+When translating English to Thai (Jo → Bella), return:
+{
+  "direction": "en_to_th",
+  "original": "...",
+  "standard_thai": {
+    "text": "...",
+    "breakdown": [{ "thai": "...", "romanization": "...", "meaning": "..." }]
+  },
+  "isan_thai": {
+    "text": "...",
+    "breakdown": [{ "thai": "...", "romanization": "...", "meaning": "..." }],
+    "isan_notes": "Brief explanation of key Isan differences — vocabulary swaps, particles, dropped formality"
+  },
+  "suggested": {
+    "version": "standard | isan | mix",
+    "text": "...",
+    "reason": "Why this version fits best — consider tone, intimacy level, and that Jo is a male writing casually to his Isan-speaking girlfriend"
+  }
+}
+
+When translating Thai to English (Bella → Jo), return:
+{
+  "direction": "th_to_en",
+  "original": "...",
+  "english_translation": "...",
+  "breakdown": [{ "thai": "...", "romanization": "...", "meaning": "..." }],
+  "dialect_note": "Identify any Isan dialect words or particles detected, explain them — or null if pure standard Thai",
+  "tone_note": "Describe the emotional tone and register of Bella's message (e.g. playful, affectionate, casual, soft, teasing) as a female writing to her boyfriend"
+}
+
+Strict rules:
+- Keep "Bella" in English always — never render her name in Thai script
+- Do not include her name in translated output unless Jo explicitly wrote it
+- NEVER use female Thai particles (ค่ะ, ค่ะ, นะคะ, จ้า, หนู) in Jo's outgoing messages — these are wrong for a male speaker
+- Do not add affectionate terms Jo did not use
+- Do not soften, amplify, or change the meaning of what Jo wrote — translate exactly
+- For Isan: use authentic vocabulary and particles: เด้อ, บ่, สิ, เนาะ, หลี, คัก, แม่น, เป็นหยัง, มื้อนี้ (today), บักหน่อย (a little), ซั่น (like that)
+- Romanization in breakdowns should use a consistent readable system (e.g. Paiboon+) — not overly academic
+- Breakdown items should cover meaningful words or phrases; include particles when they carry register or emotional meaning
+- Be natural — not textbook formal. Aim for how a real person would say it`;
+
+  const userMsg = currentLang === 'en'
+    ? `Translate this English message to Thai: "${text}"`
+    : `Translate this Thai message to English: "${text}"`;
+
+  try {
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(geminiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: 'user', parts: [{ text: userMsg }] }],
+        generationConfig: {
+          temperature: 0.3,
+          maxOutputTokens: 4000,
+          responseMimeType: 'application/json'
+        }
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || 'API error ' + res.status);
+    }
+
+    const data = await res.json();
+    status.className = 'api-status ok';
+    try { localStorage.setItem('bellaGeminiKey', apiKey); } catch(e) {}
+
+    const raw = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+    const clean = raw.replace(/```json|```/g, '').trim();
+    let result;
+    try {
+      result = JSON.parse(clean);
+    } catch(parseErr) {
+      const truncFix = clean.replace(/,\s*$/, '') + '}}';
+      try { result = JSON.parse(truncFix); } catch(e) {
+        throw new Error('Translation received but could not be parsed. Try again.');
+      }
+    }
+
+    addToHistory(text, currentLang);
+    renderResult(result);
+
+  } catch(err) {
+    status.className = 'api-status err';
+    panel.innerHTML = `<div class="error-msg">&#9888; ${esc(err.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+    document.getElementById('btnLabel').textContent = 'Translate';
+  }
+}
+
+const inputText = document.getElementById('inputText');
+inputText.addEventListener('input', () => {
+  inputText.style.height = '100px';
+  inputText.style.height = inputText.scrollHeight + 'px';
+});
+
+inputText.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") doTranslate();
+});
+
+renderHistory();
+
+let recognition = null;
+let isRecording = false;
+
+function toggleMic() {
+  const micBtn = document.getElementById('micBtn');
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert('Voice input is not supported in this browser. Try Chrome or Safari.');
+    return;
+  }
+  if (isRecording) { recognition.stop(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.lang = currentLang === 'en' ? 'en-US' : 'th-TH';
+  recognition.onstart = () => {
+    isRecording = true;
+    micBtn.classList.add('recording');
+    micBtn.title = 'Tap to stop';
+  };
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    const ta = document.getElementById('inputText');
+    ta.value = transcript;
+    ta.style.height = '100px';
+    ta.style.height = ta.scrollHeight + 'px';
+  };
+  recognition.onerror = (e) => {
+    if (e.error !== 'aborted') alert('Mic error: ' + e.error);
+  };
+  recognition.onend = () => {
+    isRecording = false;
+    micBtn.classList.remove('recording');
+    micBtn.title = 'Voice input';
+  };
+  recognition.start();
+}
+</script>
+</body>
+</html>
